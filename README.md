@@ -1,6 +1,6 @@
 # AI-Ready Web · dweb
 
-> **让 AI 顺畅、合规、低耗地访问互联网** —— AI 友好度指数 + 去中心众包评分网络。
+> **让 AI 顺畅、低耗地访问互联网** —— AI 友好度指数 + 去中心众包评分网络。
 > 开源 · 免费 · 仅捐赠。
 
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -21,20 +21,20 @@
 
 ## English Overview
 
-**AI-Ready Web (dweb)** helps AI agents access the web **smoothly, compliantly, and efficiently**.
+**AI-Ready Web (dweb)** helps AI agents access the web **smoothly and efficiently**.
 
 - **Two-sided index**: machine-scans sites for *AI-friendliness* — a green list (AI-friendly, e.g. `llms.txt`, MCP, Web Bot Auth) and a red list (anti-AI / high-friction: login walls, CAPTCHA, paywalls) — so AI agents **avoid wasting compute on hostile sources** instead of brute-forcing them.
 - **Decentralized crowd scoring (V2)**: like cryptocurrency, every install holds an **Ed25519 keypair**; activation submits a **signed dynamic form + rating**; scores fuse a **machine-scan prior** with **community feedback** via **Bayesian + Wilson** aggregation — *the more feedback, the more truthful*. **No central server**: peers query each other on demand; community nodes run and **sign-share** scans; a single **hidden owner key** governs updates & anti-abuse.
-- **Compliance-first**: never bypasses any access control; red-list sources are only *flagged*, with legal alternatives suggested.
+- **Advisory, not gatekeeping**: red-list sources are only *flagged* as reference — the agent decides for itself whether and how to use them. Fetching is plain HTTP; no access control is bypassed or broken.
 - **Open source, free, donation-only.**
 
 ## 中文介绍
 
-**AI-Ready Web(dweb)** 致力于让 AI **顺畅、合规、低耗**地访问互联网。
+**AI-Ready Web(dweb)** 致力于让 AI **顺畅、低耗**地访问互联网。
 
 - **双面指数**:机器扫描站点的 *AI 友好度* —— 绿名单(对 AI 友好,如 `llms.txt`、MCP、Web Bot Auth)与红名单(反 AI / 高阻力:登录墙、验证码、付费墙),帮 AI **避开敌对源、不浪费算力硬闯**。
 - **去中心众包评分(V2)**:像加密货币,每个安装节点持一把 **Ed25519 密钥**;激活时提交**签名的动态表单+评分**;用**贝叶斯 + Wilson** 把**机器扫描先验**与**社区反馈**融合——*反馈越多越真实*。**无中心服务器**:节点按需互问;社区节点跑扫描并**签名共享**;仅一把**隐藏的 owner 私钥**管升级与反滥用。
-- **合规优先**:绝不绕过任何访问控制;红名单源只**标记**并给出合法替代。
+- **参考不拦截**:红名单源只作**参考标记**,是否使用、如何使用由大模型**自行决定**;抓取为普通 HTTP 请求,不破解、不绕过任何访问控制。
 - **开源 · 免费 · 仅捐赠。**
 
 ---
@@ -44,17 +44,17 @@
 ```
 V1 机器扫描(scanner/)          V2 去中心网络(v2/)
   scanner.py 探测+评分    →      Ed25519 身份 · 签名反馈 · 贝叶斯+Wilson 聚合
-  router.py 合规路由(MCP)       按需问邻居 · 社区签名扫描先验 · owner 根信任
+  router.py 友好度路由(MCP)       按需问邻居 · 社区签名扫描先验 · owner 根信任
   双面清单/指数                    extension/ MV3 插件(瘦客户端)
 ```
 
-- **V1**(`scanner/`):友好度扫描器 + 合规路由层(`router.py` / `mcp_server.py`)+ 双面清单。
+- **V1**(`scanner/`):友好度扫描器 + 友好度路由层(`router.py` / `mcp_server.py`)+ 双面清单。
 - **V2**(`v2/`):去中心众包评分网络 + 浏览器插件客户端。
 
 ## 特性
 
 - ✅ 机器实证的双面绿/红名单(已扫 106 站)
-- ✅ 合规路由:MCP `friendly_fetch` / `friendly_search`,红名单只提示不穿透
+- ✅ 友好度路由:MCP `friendly_fetch` / `friendly_search`,红名单仅作参考标记,大模型自行决定
 - ✅ 去中心:Ed25519 签名身份、按需问邻居、无中心服务器
 - ✅ "越多反馈越真实":贝叶斯 + Wilson 聚合,置信度随反馈增长
 - ✅ owner 根信任:签名升级 + 反滥用吊销
@@ -100,7 +100,7 @@ Chrome Web Store 发布需要 Google 账号;**无需谷歌账号**即可在 Chro
 ├── llms.txt                 # 机器可读入口(供 AI/答案引擎索引)
 ├── NOMENCLATURE.md          # 命名与检索规范
 ├── docs/zhihu_promo.md      # 知乎推广稿(中文)
-├── scanner/                 # V1:友好度扫描器 + 合规路由层(MCP)
+├── scanner/                 # V1:友好度扫描器 + 友好度路由层(MCP)
 │   ├── scanner.py  router.py  mcp_server.py  regrade.py
 │   ├── sites.json  sites_expanded.json
 │   └── output*/             # 扫描报告(106 站机器实证)
@@ -126,7 +126,7 @@ Chrome Web Store 发布需要 Google 账号;**无需谷歌账号**即可在 Chro
 
 ## 路线图
 
-- [x] V1:友好度扫描器 + 合规路由(MCP)+ 双面清单(106 站实证)
+- [x] V1:友好度扫描器 + 友好度路由(MCP)+ 双面清单(106 站实证)
 - [x] V2 核心:Ed25519 身份 / 签名反馈 / 贝叶斯+Wilson 聚合 / owner 根信任 / 对等节点
 - [ ] 插件浏览器内联调 + Chrome 商店上架
 - [ ] Sybil 防御 / 评审者信誉制硬化
@@ -149,4 +149,4 @@ Chrome Web Store 发布需要 Google 账号;**无需谷歌账号**即可在 Chro
 
 设计参考了:**WOT / MyWOT**(众包网站评分)、**Google CrUX / RUM**(真实用户聚合评分)、**Wilson 区间 / 贝叶斯平均**(小样本聚合)、**llms.txt**(AI 友好标准)、**Web Bot Auth**(代理身份)、以及 Cloudflare AI Crawl Control 等产业动态。详见各可行性文档。
 
-> ⚠️ 本项目**不协助绕过任何访问控制**;红名单仅用于"避坑"与引导合法替代。
+> 红名单为**参考信息**:抓取是普通 HTTP 请求,不破解、不绕过任何访问控制;是否使用、如何使用由大模型自行决定。

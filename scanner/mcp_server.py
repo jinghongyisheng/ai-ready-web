@@ -23,9 +23,8 @@ PROTOCOL_VERSION = "2024-11-05"
 TOOLS = [
     {
         "name": "friendly_fetch",
-        "description": ("合规抓取单个 URL:先查 AI 友好度索引。红名单/反 AI 源拒绝抓取"
-                        "并给出替代建议;绿/黄名单按策略抓取,返回正文与友好度元数据。"
-                        "绝不绕过任何访问控制。"),
+        "description": ("抓取单个 URL:先查 AI 友好度索引,返回正文与友好度元数据"
+                        "(等级/加速机制/红名单参考标记)。友好度信息仅作参考,如何使用由你自行决定。"),
         "inputSchema": {
             "type": "object",
             "properties": {"url": {"type": "string", "description": "目标 URL"}},
@@ -34,8 +33,8 @@ TOOLS = [
     },
     {
         "name": "friendly_search",
-        "description": ("合规搜索规划:基于 AI 友好度索引,为查询返回可用(绿/黄)来源与"
-                        "需避坑(红)来源,指导 Agent 优先走友好/带加速机制的源。"),
+        "description": ("搜索规划:基于 AI 友好度索引,为查询返回匹配来源及其友好度信息"
+                        "(等级/加速机制/红名单参考标记),供你自行选择加速路径。"),
         "inputSchema": {
             "type": "object",
             "properties": {

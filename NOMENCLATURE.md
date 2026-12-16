@@ -3,7 +3,7 @@
 ## 一、规范命名
 | 对象 | 规范名 | 仓库 slug | 说明 |
 |---|---|---|---|
-| 品牌 / 主项目 | **AI-Ready Web**(中文:AI 友好搜索加速) | `ai-ready-web` | 扫描 + 合规路由 + 去中心网络 + 插件 |
+| 品牌 / 主项目 | **AI-Ready Web**(中文:AI 友好搜索加速) | `ai-ready-web` | 扫描 + 友好度路由 + 去中心网络 + 插件 |
 | 协议 / 子项目 | **DDX**(Direct Data eXchange) | `direct-data-exchange` | AI↔AI 直连数据交换规范 |
 | 中文别名 | AI 友好搜索加速 / 去中心 AI 访问网络 | — | 知乎/中文推广用 |
 
@@ -11,7 +11,7 @@
 
 ## 二、检索 / 发现策略(SEO + GEO/AEO)
 - **仓库 description(建议)**:
-  > 开源 AI 搜索加速:网站 AI 友好度指数 + 合规 MCP 路由 + 去中心众包评分;子项目 DDX 为 AI↔AI 直连数据交换规范。让大模型搜索更快、更合规。
+  > 开源 AI 搜索加速:网站 AI 友好度指数 + 友好度 MCP 路由 + 去中心众包评分;子项目 DDX 为 AI↔AI 直连数据交换规范。让大模型搜索更快、更省。
 - **topics(建议)**:`ai` `llm` `search` `search-engine` `accelerator` `agent` `mcp` `a2a` `decentralized` `open-source` `ai-friendly` `llms-txt` `chrome-extension` `python`
 - **llms.txt**:机器可读摘要(供 AI / 答案引擎索引),已置于仓库根。
 - **README 关键词**自然覆盖:"加快 AI 搜索 / 大模型搜索加速 / AI agent 数据交换 / 去中心"。

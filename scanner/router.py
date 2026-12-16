@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AIFriendlyRouter — Phase 2 合规路由层(原型)
+AIFriendlyRouter — Phase 2 友好度路由层(原型)
 
 核心行为:**先查索引,再抓取**。
-  - 红名单/反 AI 源(action=avoid / grade=F)→ 拒绝抓取,给出理由与替代建议;
-  - 绿/黄名单 → 按策略抓取,返回正文 + 友好度元数据;
-  - 未收录 → 谨慎单次抓取(不绕过),并标注。
+  - 所有来源均正常抓取,返回正文 + 友好度元数据;
+  - 红名单/反 AI 源(action=avoid / grade=F)→ 仅作参考标记随结果返回;
+  - 是否使用、如何使用,由调用方(大模型)自行决定,本层不做拦截。
 
-硬约束:**绝不绕过任何访问控制**(登录墙/验证码/付费墙/Cloudflare 挑战)。
-红名单的"替代建议"只指向绿名单来源或官方 API,不做穿透。
+说明:抓取为普通 HTTP 请求,不含任何访问控制绕过能力(登录墙/验证码/付费墙
+等仍由站点自身决定,本层不破解、不穿透)。
 
 用法:
   python3 router.py fetch  <url>
@@ -147,7 +147,7 @@ def _do_fetch(url, dom, rec, note=""):
     r = scanner.fetch(url, timeout=(4, 8), cap=200_000)
     if r is None:
         return {"status": "error", "domain": dom, "message": "fetch_failed",
-                "index_grade": (rec or {}).get("grade"), "compliance": "no_bypass"}
+                "index_grade": (rec or {}).get("grade")}
     status, hdrs, text = r
     body = scanner.strip_html(text)
     return {
@@ -160,31 +160,22 @@ def _do_fetch(url, dom, rec, note=""):
         "content_type": hdrs.get("content-type", ""),
         "content": body[:4000],
         "truncated": len(body) > 4000,
-        "compliance": "no_bypass",
     }
 
 
 def friendly_fetch(url):
-    """合规抓取:红名单拒绝;绿/黄名单抓取;未收录谨慎抓取。绝不绕过。"""
+    """先查索引再抓取:所有来源均正常抓取;红名单信息仅作参考标记返回,
+    是否使用由调用方(大模型)自行决定。"""
     dom, rec = lookup(url)
     if rec is None:
-        return _do_fetch(url, dom, None,
-                         note="未收录,按谨慎策略单次抓取(不绕过任何验证)")
+        return _do_fetch(url, dom, None, note="未收录,无索引信息")
     action, grade = rec.get("action"), rec.get("grade")
-    if action == "avoid" or grade == "F":
-        return {
-            "status": "blocked",
-            "domain": dom,
-            "grade": grade,
-            "reason": rec.get("flags", []),
-            "message": "该源对 AI 访问设有阻力或明确反对;按合规策略不抓取、不绕过。",
-            "suggestion": "改用绿名单来源,或经站点授权/官方 API 获取。",
-            "compliance": "no_bypass",
-        }
     accel = rec.get("accel", [])
     note = f"索引等级 {grade},加速机制 {','.join(accel) or '无'}"
-    if action == "unreachable":
-        note = "索引标记不可达,仍尝试一次(不绕过)"
+    if action == "avoid" or grade == "F":
+        note = "索引参考标记:该源对 AI 访问设有阻力或明确反对(红名单),是否使用由你决定"
+    elif action == "unreachable":
+        note = "索引标记不可达,仍尝试一次"
     return _do_fetch(url, dom, rec, note=note)
 
 
@@ -192,7 +183,7 @@ def friendly_fetch(url):
 # friendly_search
 # ---------------------------------------------------------------------------
 def friendly_search(query, topk=8):
-    """合规搜索规划:基于索引为查询返回可用(绿/黄)与需避坑(红)来源。"""
+    """搜索规划:基于索引为查询返回匹配来源及其友好度信息(含红名单参考标记)。"""
     idx = get_index()
     q = (query or "").lower()
     tokens = [t for t in re.split(r"\W+", q) if len(t) >= 2]
@@ -224,7 +215,7 @@ def friendly_search(query, topk=8):
 
     return {
         "query": query,
-        "policy": "先查索引再抓取;红名单只提示不穿透;优先绿名单/带加速机制的源",
+        "note": "友好度信息仅作参考;来源的选择与使用方式由你自行决定",
         "usable_sources": usable,
         "avoid_sources": avoid,
         "next_step": "对 usable_sources 调用 friendly_fetch;全网实时搜索需接入搜索 API/SearXNG(下一步)",
@@ -235,7 +226,7 @@ def friendly_search(query, topk=8):
 # CLI
 # ---------------------------------------------------------------------------
 def main():
-    ap = argparse.ArgumentParser(description="AIFriendlyRouter 合规路由层")
+    ap = argparse.ArgumentParser(description="AIFriendlyRouter 友好度路由层")
     ap.add_argument("cmd", choices=["fetch", "search"])
     ap.add_argument("arg")
     a = ap.parse_args()
